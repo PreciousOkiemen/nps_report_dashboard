@@ -1,154 +1,84 @@
-# Institution Grading Dashboard - Hosting Guide
 
-## Overview
-This is a shared team dashboard where all team members can view institution compliance status and update their institution's metrics.
 
-## Local Development
+# 📊 Integration Dashboard
 
-### Prerequisites
-- Node.js (v16 or higher)
-- npm
+This dashboard tracks the progress of an integration project using **Weighted Milestones**.
 
-### Running Locally
+## 🛠 Local Development (Docker)
 
-1. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+To ensure a consistent environment and avoid "Module Not Found" errors, we run the development server inside a Docker container.
 
-2. **Start the development server:**
-   ```bash
-   npm run dev
-   ```
+### 1. Docker Permissions (Linux/WSL)
 
-3. **Access the app:**
-   Open your browser and navigate to the URL shown in the terminal (typically `http://localhost:5173`)
+If you haven't already, add your user to the Docker group to avoid using `sudo`:
 
-## Hosting on the Internet
+```bash
+sudo usermod -aG docker $USER
 
-### Option 1: Netlify (Recommended - Free & Easy)
+```
 
-1. **Create a Netlify account:**
-   - Go to [netlify.com](https://netlify.com)
-   - Sign up with GitHub, GitLab, or email
+*(You may need to restart your terminal for this to take effect.)*
 
-2. **Connect your repository:**
-   - Click "New site from Git"
-   - Connect your GitHub/GitLab account
-   - Select this repository
-   - Use these build settings:
-     - Build command: `npm run build`
-     - Publish directory: `dist`
+### 2. Launch the Development Container
 
-3. **Deploy:**
-   - Netlify will automatically deploy your site and provide a shareable URL
-   - Every time you push to your repository, it will auto-deploy
+From your project root, run the following command to map your files and ports:
 
-4. **Share with team:**
-   - Copy the Netlify URL and share with your team members
-   - Anyone with the URL can access the dashboard
+```bash
+docker run -it --rm \
+  -v $(pwd):/app \
+  -w /app \
+  -p 5173:5173 \
+  node:20-alpine sh
 
-### Option 2: Vercel (Free & Easy)
+```
 
-1. **Create a Vercel account:**
-   - Go to [vercel.com](https://vercel.com)
-   - Sign up with GitHub
+### 3. Install & Start (Inside the Container)
 
-2. **Import and deploy:**
-   - Click "Add New"
-   - Select "Project"
-   - Import your repository
-   - Vercel will auto-detect the settings
-   - Click "Deploy"
+Once inside the container, you'll see the `/app #` prompt, run these commands:
 
-3. **Share with team:**
-   - Copy the Vercel URL and share with your team members
+```bash
 
-### Option 3: GitHub Pages (Free)
+# Install dependencies (Required for Vite/Rollup)
+npm install
 
-1. **Update vite.config.ts:**
-   ```typescript
-   export default {
-     base: '/your-repo-name/',
-     // ... rest of config
-   }
-   ```
+# Start the dev server with network hosting
+npm run dev -- --host
 
-2. **Add GitHub Actions workflow:**
-   Create `.github/workflows/deploy.yml`:
-   ```yaml
-   name: Deploy
-   on:
-     push:
-       branches: [main]
-   jobs:
-     deploy:
-       runs-on: ubuntu-latest
-       steps:
-         - uses: actions/checkout@v3
-         - uses: actions/setup-node@v3
-         - run: npm install
-         - run: npm run build
-         - uses: peaceiris/actions-gh-pages@v3
-           with:
-             github_token: ${{ secrets.GITHUB_TOKEN }}
-             publish_dir: ./dist
-   ```
+```
 
-3. **Enable GitHub Pages:**
-   - Go to repository Settings
-   - Navigate to Pages
-   - Select "Deploy from a branch"
-   - Select `gh-pages` branch
+---
 
-4. **Share the URL:**
-   - Your site will be available at `https://your-username.github.io/your-repo-name/`
+## 📈 Integration Milestones
 
-## Using the Dashboard
+The dashboard calculates progress based on the following **weighted logic**:
 
-### For Team Members
-- **Add Institution:** Click "Add Institution" button and enter your institution name
-- **Update Status:** Click on metrics to mark them as completed
-- **View Summary:** Switch to Summary tab to see all institutions and percentages
-- **Export Data:** Download CSV or JSON reports from the Summary page
 
-### For Admins
-- **Manage Metrics:** Use "Manage Metrics" button to edit metric names and percentages
-- **Add/Edit Metrics:** Modify the compliance criteria as needed
-- **Delete Institutions:** Remove institutions from the dashboard
+---
 
-## Database
+## 🚀 Deployment & Collaboration
 
-This app uses Supabase (PostgreSQL) for data storage. All data is stored in the cloud and syncs in real-time across all users.
+### Overwriting the Repository
 
-### Database Tables
-- **institutions** - List of all institutions
-- **metrics** - Compliance metrics and their percentage values
-- **institution_metrics** - Tracks which metrics each institution has completed
+To replace the existing code on GitHub with this refactored version
 
-## Security Notes
+```bash
+# Run these in your WSL/Local terminal, NOT inside Docker
+git init
+git remote add origin https://github.com/PreciousOkiemen/nps_report_dashboard.git
+git add .
+git commit -m "Initial commit - overwrite repository with new dashboard project"
+git branch -M main
+git push -f origin main
 
-- The dashboard is designed for internal team use
-- No authentication required - anyone with the URL can access and edit data
-- Data is stored in Supabase's secure infrastructure
-- Metrics management is intended for authorized admins (control through UI access)
+```
 
-## Troubleshooting
+### Hosting on Vercel
 
-**Issue: Changes don't sync across users**
-- Refresh the page to reload data from the database
+1. Sign up at [Vercel](https://vercel.com) using your GitHub account.
+2. **Import** the `nps_report_dashboard` repository.
+3. Add any keys from `.env.example` to the **Environment Variables** section.
+4. Click **Deploy**.
 
-**Issue: Netlify/Vercel deployment fails**
-- Check that `package.json` dependencies are installed
-- Verify the build command runs locally: `npm run build`
 
-**Issue: Database connection error**
-- Verify `.env` file contains valid Supabase credentials
-- Check Supabase project status at dashboard.supabase.com
+---
 
-## Support
-
-For technical issues, check:
-1. Browser console (F12) for error messages
-2. Supabase dashboard for database status
-3. Deployment platform logs (Netlify/Vercel)
